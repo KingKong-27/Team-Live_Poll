@@ -1,0 +1,47 @@
+services:
+  # 1. NGINX Gateway (The ONLY container exposed to your laptop's browser on port 80)
+  gateway:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - client
+      - backend
+
+  # 2. Frontend Microservice (HTML/CSS/JS)
+  client:
+    build: ./client
+    expose:
+      - "80"
+
+  # 3. C# Backend API Microservice (Will be scaled to 3 replicas!)
+  backend:
+    build: ./backend
+    expose:
+      - "5000"
+    environment:
+      - MONGO_URL=${MONGO_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 4. MongoDB Database Microservice
+  db:
+    image: mongo:8
+    ports:
+      - "27018:27017"    # Optional: lets you inspect container data in Studio 3T on port 27018
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD}
+    volumes:
+      - mongo_poll_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo_poll_data:
