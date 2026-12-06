@@ -10,7 +10,7 @@ COPY backend.csproj .
 RUN dotnet restore
 
 # Copy the rest of the source code and compile into a Release folder
-COPY Program.cs .
+COPY . .
 RUN dotnet publish -c Release -o /app
 
 # ==============================================================================

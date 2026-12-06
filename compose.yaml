@@ -23,6 +23,7 @@ services:
       - "5000"
     environment:
       - MONGO_URL=${MONGO_URL}
+      - MONGO_DB=${MONGO_DB}
     depends_on:
       db:
         condition: service_healthy
